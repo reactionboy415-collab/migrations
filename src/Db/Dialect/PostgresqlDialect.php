@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Phalcon\Migrations\Db\Dialect;
 
 use PDOException;
+
 use Phalcon\Migrations\Db\Adapter\AdapterInterface;
 use Phalcon\Migrations\Db\Column;
 use Phalcon\Migrations\Exception\RuntimeException;
@@ -60,7 +61,7 @@ final class PostgresqlDialect extends AbstractDialect
         Column::TYPE_DECIMAL      => 'NUMERIC',
         Column::TYPE_DOUBLE       => 'DOUBLE PRECISION',
         Column::TYPE_ENUM         => 'VARCHAR',
-        Column::TYPE_FLOAT        => 'FLOAT',
+        Column::TYPE_FLOAT        => 'REAL',
         Column::TYPE_INTEGER      => 'INTEGER',
         Column::TYPE_JSON         => 'JSON',
         Column::TYPE_JSONB        => 'JSONB',
@@ -105,8 +106,6 @@ final class PostgresqlDialect extends AbstractDialect
     protected const NORMAL_TYPES = [
         Column::TYPE_DATETIME      => Column::TYPE_TIMESTAMP,
         Column::TYPE_ENUM          => Column::TYPE_VARCHAR,
-        // FLOAT is double precision
-        Column::TYPE_FLOAT         => Column::TYPE_DOUBLE,
         Column::TYPE_LONGBLOB      => Column::TYPE_BLOB,
         Column::TYPE_LONGTEXT      => Column::TYPE_TEXT,
         Column::TYPE_MEDIUMBLOB    => Column::TYPE_BLOB,
@@ -126,7 +125,7 @@ final class PostgresqlDialect extends AbstractDialect
         'character varying'         => Column::TYPE_VARCHAR,
         'date'                      => Column::TYPE_DATE,
         'double precision'          => Column::TYPE_DOUBLE,
-        'float'                     => Column::TYPE_FLOAT,
+        'float'                     => Column::TYPE_DOUBLE,
         'integer'                   => Column::TYPE_INTEGER,
         'json'                      => Column::TYPE_JSON,
         'jsonb'                     => Column::TYPE_JSONB,
