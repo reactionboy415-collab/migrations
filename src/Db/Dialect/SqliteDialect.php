@@ -16,10 +16,14 @@ namespace Phalcon\Migrations\Db\Dialect;
 use Phalcon\Migrations\Db\Adapter\AdapterInterface;
 use Phalcon\Migrations\Db\Adapter\Sqlite;
 use Phalcon\Migrations\Db\Column;
+use Phalcon\Migrations\Db\Reference;
+use Phalcon\Migrations\Exception;
 
 use function array_intersect;
 use function array_values;
+use function sprintf;
 use function strcasecmp;
+use function strtolower;
 
 /**
  * The rules of SQLite
@@ -157,6 +161,52 @@ final class SqliteDialect extends AbstractDialect
     public function isSameTableName(?AdapterInterface $adapter, string $first, string $second): bool
     {
         return strcasecmp($first, $second) === 0;
+    }
+
+    /**
+     * SQLite compares column names in any case of an ASCII letter only: 'É' is not 'é' (#578)
+     */
+    public function normalColumnName(string $name): string
+    {
+        return strtolower($name);
+    }
+
+    /**
+     * @param Reference[] $references
+     * @throws Exception
+     */
+    public function checkReferences(AdapterInterface $adapter, string $schema, array $references): void
+    {
+        foreach ($references as $reference) {
+            $referencedTable = $reference->getReferencedTable();
+            if (!$adapter->tableExists($referencedTable, $schema)) {
+                continue;
+            }
+
+            $columns = $adapter->describeColumns($referencedTable, $schema);
+            $referencedColumns = $reference->getReferencedColumns();
+
+            foreach ($referencedColumns as $referencedColumn) {
+                $found = false;
+                foreach ($columns as $column) {
+                    if (strcasecmp($referencedColumn, $column->getName()) === 0) {
+                        $found = true;
+                        break;
+                    }
+                }
+
+                if (!$found) {
+                    throw new Exception(
+                        sprintf(
+                            "Table '%s' does not have a column '%s' referenced in the foreign key '%s'",
+                            $referencedTable,
+                            $referencedColumn,
+                            $reference->getName()
+                        )
+                    );
+                }
+            }
+        }
     }
 
     /**
